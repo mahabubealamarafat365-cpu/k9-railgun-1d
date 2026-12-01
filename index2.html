@@ -1,0 +1,1673 @@
+<!-- Copyright (c) 2026 Arafat. All rights reserved. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NEON OVERRIDE: BUGGED DEV EDITION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700;800&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-magenta: #ff00ff;
+            --neon-green: #39ff14;
+            --neon-red: #ff2a55;
+            --neon-yellow: #ffe600;
+            --bg-dark: #05050a;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            color: #e0f7ff;
+            font-family: 'JetBrains Mono', monospace;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .font-display {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* CRT Scanlines & Vignette Overlay */
+        .crt-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 50;
+            background: 
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%),
+                radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.75) 100%);
+            background-size: 100% 3px, 100% 100%;
+        }
+
+        /* Chromatic Aberration Glitch Text */
+        .glitch-title {
+            position: relative;
+            text-shadow: 0.04em 0 0 rgba(255, 0, 255, 0.8),
+                        -0.04em -0.02em 0 rgba(0, 243, 255, 0.8),
+                        0.02em 0.04em 0 rgba(57, 255, 20, 0.8);
+            animation: glitch-skew 2.5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-skew {
+            0% { transform: skew(0deg); }
+            20% { transform: skew(0deg); }
+            21% { transform: skew(3deg); }
+            22% { transform: skew(-2deg); }
+            23% { transform: skew(0deg); }
+            85% { transform: skew(0deg); }
+            86% { transform: skew(-4deg); }
+            87% { transform: skew(2deg); }
+            88% { transform: skew(0deg); }
+            100% { transform: skew(0deg); }
+        }
+
+        /* Screen Glitch Flash */
+        .screen-glitch {
+            animation: screen-shake-glitch 0.35s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @keyframes screen-shake-glitch {
+            0%, 100% { transform: translate(0, 0) skew(0deg); filter: hue-rotate(0deg); }
+            20% { transform: translate(-8px, 4px) skew(3deg); filter: hue-rotate(90deg) contrast(1.5); }
+            40% { transform: translate(8px, -4px) skew(-3deg); filter: hue-rotate(-90deg) invert(0.1); }
+            60% { transform: translate(-5px, -3px) skew(2deg); filter: hue-rotate(45deg); }
+            80% { transform: translate(5px, 3px) skew(-2deg); filter: hue-rotate(0deg); }
+        }
+
+        /* Neon Buttons */
+        .neon-btn {
+            background: rgba(0, 243, 255, 0.08);
+            border: 2px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3), inset 0 0 10px rgba(0, 243, 255, 0.15);
+            transition: all 0.15s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+        }
+
+        .neon-btn:hover, .neon-btn:active {
+            background: var(--neon-cyan);
+            color: #05050a;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.8), 0 0 50px rgba(0, 243, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .neon-btn-magenta {
+            background: rgba(255, 0, 255, 0.1);
+            border: 2px solid var(--neon-magenta);
+            color: var(--neon-magenta);
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.3), inset 0 0 10px rgba(255, 0, 255, 0.15);
+        }
+
+        .neon-btn-magenta:hover, .neon-btn-magenta:active {
+            background: var(--neon-magenta);
+            color: #05050a;
+            box-shadow: 0 0 25px rgba(255, 0, 255, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .hotfix-card {
+            background: rgba(10, 14, 26, 0.92);
+            border: 1px solid rgba(0, 243, 255, 0.4);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.12);
+            transition: all 0.2s ease;
+        }
+
+        .hotfix-card:hover {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 28px rgba(57, 255, 20, 0.35);
+            transform: translateY(-4px) scale(1.02);
+        }
+
+        /* Blinking Terminal Cursor */
+        .cursor-blink::after {
+            content: '█';
+            animation: blink 0.8s infinite;
+            margin-left: 3px;
+            color: var(--neon-green);
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Mobile Touch Joysticks */
+        .touch-zone {
+            position: fixed;
+            bottom: 24px;
+            width: 110px;
+            height: 110px;
+            border-radius: 9999px;
+            border: 2px dashed rgba(0, 243, 255, 0.35);
+            background: rgba(0, 243, 255, 0.05);
+            z-index: 30;
+            display: none;
+        }
+        @media (pointer: coarse) {
+            .touch-zone { display: block; }
+        }
+    </style>
+</head>
+<body class="relative w-full h-full overflow-hidden">
+
+    <!-- CRT Scanline & Vignette Effect -->
+    <div class="crt-overlay"></div>
+
+    <!-- Main Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top Live "Bugged Dev" Console & HUD -->
+    <div id="hudLayer" class="fixed inset-x-0 top-0 z-20 pointer-events-none p-2 sm:p-4 flex flex-col gap-2 hidden">
+        
+        <!-- Top Bar: Stats & Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-black/75 border border-cyan-500/40 rounded-xl px-3 py-2 backdrop-blur-md shadow-[0_0_20px_rgba(0,243,255,0.15)]">
+            
+            <!-- Left: Integrity (HP) & Dash -->
+            <div class="flex items-center gap-3 sm:gap-5">
+                <div class="flex flex-col">
+                    <div class="flex justify-between text-[10px] sm:text-xs font-bold tracking-wider text-cyan-300 mb-0.5">
+                        <span>CORE INTEGRITY</span>
+                        <span id="hpText">100%</span>
+                    </div>
+                    <div class="w-28 sm:w-40 h-2.5 bg-gray-900 rounded-full overflow-hidden border border-cyan-500/40">
+                        <div id="hpBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-150" style="width: 100%;"></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col">
+                    <div class="flex justify-between text-[10px] sm:text-xs font-bold tracking-wider text-fuchsia-300 mb-0.5">
+                        <span>PHASE DASH</span>
+                        <span id="dashText">READY</span>
+                    </div>
+                    <div class="w-20 sm:w-28 h-2.5 bg-gray-900 rounded-full overflow-hidden border border-fuchsia-500/40">
+                        <div id="dashBar" class="h-full bg-fuchsia-500 transition-all duration-75" style="width: 100%;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center: Wave & Score -->
+            <div class="flex items-center gap-4 sm:gap-6">
+                <div class="text-center">
+                    <div class="text-[10px] text-gray-400 uppercase">Wave</div>
+                    <div id="waveDisplay" class="font-display text-base sm:text-xl font-black text-cyan-400">01</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-[10px] text-gray-400 uppercase">Score</div>
+                    <div id="scoreDisplay" class="font-display text-base sm:text-xl font-black text-white">000000</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-[10px] text-gray-400 uppercase">Mult</div>
+                    <div id="multDisplay" class="font-display text-base sm:text-xl font-black text-lime-400">1.0x</div>
+                </div>
+            </div>
+
+            <!-- Right: Toggles -->
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <button id="autoFireBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-cyan-500/50 bg-cyan-950/60 text-cyan-300 hover:bg-cyan-500 hover:text-black transition">
+                    AUTO-FIRE: ON
+                </button>
+                <button id="muteBtn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-fuchsia-500/50 bg-fuchsia-950/60 text-fuchsia-300 hover:bg-fuchsia-500 hover:text-black transition" title="Toggle Synth Audio">
+                    SFX: ON
+                </button>
+            </div>
+        </div>
+
+        <!-- Bugged Dev Terminal Feed Banner -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 bg-black/85 border-l-4 border-lime-400 rounded-r-xl px-3 py-1.5 shadow-[0_0_15px_rgba(57,255,20,0.15)]">
+            <div class="flex items-center gap-2 overflow-hidden">
+                <span class="px-1.5 py-0.5 text-[10px] font-extrabold bg-lime-400 text-black rounded shrink-0">BUGGED_DEV@ROOT</span>
+                <p id="devConsoleText" class="text-xs sm:text-sm text-lime-300 truncate cursor-blink font-mono">
+                    // Initializing Gemini 4 Neon runtime... don't touch production!
+                </p>
+            </div>
+
+            <!-- Active Bug / Override Pill -->
+            <div id="activeModifierBanner" class="hidden items-center gap-2 px-2.5 py-1 rounded-lg bg-fuchsia-950/90 border border-fuchsia-400 shrink-0">
+                <span class="w-2 h-2 rounded-full bg-fuchsia-400 animate-ping"></span>
+                <span id="modifierName" class="text-xs font-extrabold text-fuchsia-200 tracking-wider">BUG_01: INVERTED_INPUTS</span>
+                <span id="modifierTimer" class="text-xs font-bold text-yellow-300">8.0s</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Virtual Touch Controls -->
+    <div id="moveJoystick" class="touch-zone left-5">
+        <div class="w-full h-full flex items-center justify-center text-[10px] text-cyan-400/60 font-bold">MOVE</div>
+    </div>
+    <button id="mobileDashBtn" class="fixed bottom-8 right-6 z-30 w-20 h-20 rounded-full border-2 border-fuchsia-400 bg-fuchsia-950/60 text-fuchsia-200 font-bold text-xs shadow-[0_0_20px_rgba(255,0,255,0.4)] hidden active:scale-90">
+        PHASE<br>DASH
+    </button>
+
+    <!-- START SCREEN OVERLAY -->
+    <div id="startScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="max-w-2xl w-full bg-[#070a14]/95 border-2 border-cyan-400/70 rounded-2xl p-6 sm:p-8 shadow-[0_0_50px_rgba(0,243,255,0.25)] text-center relative overflow-hidden">
+            
+            <div class="inline-block px-3 py-1 mb-3 rounded-full bg-fuchsia-500/20 border border-fuchsia-400 text-fuchsia-300 text-xs font-bold tracking-widest">
+                BUILD v4.0.4-UNSTABLE // GEMINI 4 NEON KERNEL
+            </div>
+
+            <h1 class="font-display text-3xl sm:text-5xl font-black text-white tracking-wider mb-2 glitch-title">
+                NEON OVERRIDE
+            </h1>
+            <h2 class="font-display text-sm sm:text-lg font-bold text-cyan-400 tracking-[0.25em] mb-5">
+                BUGGED DEV EDITION
+            </h2>
+
+            <div class="bg-black/80 border border-lime-500/40 rounded-xl p-3.5 mb-6 text-left text-xs sm:text-sm text-lime-300 font-mono space-y-1">
+                <div class="text-gray-400">// INCOMING TRANSMISSION FROM BUGGED_DEV:</div>
+                <div>&gt; "Yo Gemini 4 Neon, I accidentally pushed straight to main."</div>
+                <div>&gt; "Survive the corrupted syntax errors while I hot-patch live bugs!"</div>
+                <div class="text-fuchsia-400">&gt; WARNING: Expect inverted controls, zero-G drift &amp; turbo clock spikes.</div>
+            </div>
+
+            <!-- Controls Legend -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-7 text-xs">
+                <div class="bg-cyan-950/40 border border-cyan-500/30 rounded-xl p-2.5">
+                    <div class="font-bold text-cyan-300 mb-1">WASD / ARROWS</div>
+                    <div class="text-gray-400 text-[11px]">Vector Thrusters</div>
+                </div>
+                <div class="bg-cyan-950/40 border border-cyan-500/30 rounded-xl p-2.5">
+                    <div class="font-bold text-cyan-300 mb-1">MOUSE / AUTO</div>
+                    <div class="text-gray-400 text-[11px]">Aim &amp; Fire Packets</div>
+                </div>
+                <div class="bg-fuchsia-950/40 border border-fuchsia-500/30 rounded-xl p-2.5">
+                    <div class="font-bold text-fuchsia-300 mb-1">SPACE / SHIFT</div>
+                    <div class="text-gray-400 text-[11px]">Invulnerable Dash</div>
+                </div>
+                <div class="bg-lime-950/40 border border-lime-500/30 rounded-xl p-2.5">
+                    <div class="font-bold text-lime-300 mb-1">LIVE BUGS</div>
+                    <div class="text-gray-400 text-[11px]">2.0x Score Bonus</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button id="startBtn" class="neon-btn font-display font-black text-base sm:text-lg px-8 py-4 rounded-xl w-full sm:w-auto">
+                    INITIALIZE GEMINI 4 NEON
+                </button>
+            </div>
+
+            <div class="mt-4 text-xs text-gray-400">
+                HIGH SCORE: <span id="startHighScore" class="text-cyan-400 font-bold">000000</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- HOTFIX DEPLOYMENT (UPGRADE) MODAL -->
+    <div id="upgradeModal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <div class="max-w-3xl w-full bg-[#070b16] border-2 border-lime-400 rounded-2xl p-6 sm:p-8 shadow-[0_0_50px_rgba(57,255,20,0.3)] text-center">
+            <div class="inline-block px-3 py-1 mb-2 rounded-full bg-lime-400/20 border border-lime-400 text-lime-300 text-xs font-bold tracking-widest">
+                WAVE CLEARED // COMPILING EMERGENCY PATCH
+            </div>
+            <h2 class="font-display text-2xl sm:text-4xl font-black text-white mb-2">
+                SELECT HOTFIX MODULE
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-400 mb-6">
+                "Quick, pick one before the compiler throws another segmentation fault!"
+            </p>
+
+            <div id="upgradeCardsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+                <!-- Cards injected dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div id="gameOverScreen" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-md">
+        <div class="max-w-lg w-full bg-[#0a0612] border-2 border-rose-500 rounded-2xl p-6 sm:p-8 shadow-[0_0_50px_rgba(255,42,85,0.4)] text-center">
+            <div class="text-xs font-bold tracking-widest text-rose-400 mb-2">
+                FATAL EXCEPTION: 0x0000DEAD_CORE
+            </div>
+            <h2 class="font-display text-3xl sm:text-5xl font-black text-white mb-3 glitch-title">
+                SYSTEM CRASHED
+            </h2>
+            <p id="deathQuote" class="text-xs sm:text-sm text-lime-300 italic mb-6 bg-black/60 p-3 rounded-xl border border-rose-500/30">
+                "// Works on my machine! Let's recompile and try again."
+            </p>
+
+            <div class="grid grid-cols-3 gap-3 mb-6 bg-black/70 p-4 rounded-xl border border-gray-800">
+                <div>
+                    <div class="text-[10px] text-gray-400 uppercase">Final Score</div>
+                    <div id="finalScore" class="font-display text-lg sm:text-xl font-black text-cyan-400">0</div>
+                </div>
+                <div>
+                    <div class="text-[10px] text-gray-400 uppercase">Wave Reached</div>
+                    <div id="finalWave" class="font-display text-lg sm:text-xl font-black text-fuchsia-400">1</div>
+                </div>
+                <div>
+                    <div class="text-[10px] text-gray-400 uppercase">Best Record</div>
+                    <div id="finalHighScore" class="font-display text-lg sm:text-xl font-black text-lime-400">0</div>
+                </div>
+            </div>
+
+            <button id="restartBtn" class="neon-btn-magenta font-display font-black text-base sm:text-lg px-8 py-4 rounded-xl w-full">
+                RECOMPILE (PLAY AGAIN)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * NEON OVERRIDE: BUGGED DEV EDITION
+         * Self-contained Cyberpunk Twin-Stick Arcade Shooter with Procedural Web Audio & Live Glitch Modifiers
+         */
+
+        // ==========================================
+        // 1. PROCEDURAL WEB AUDIO SYNTHESIZER
+        // ==========================================
+        class SoundSynth {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            playLaser(overdrive = false) {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = overdrive ? 'sawtooth' : 'triangle';
+                const startFreq = overdrive ? 980 : 720;
+                const endFreq = overdrive ? 140 : 180;
+                osc.frequency.setValueAtTime(startFreq + (Math.random() * 80 - 40), now);
+                osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.09);
+
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.09);
+            }
+
+            playDash() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.exponentialRampToValueAtTime(880, now + 0.16);
+
+                gain.gain.setValueAtTime(0.14, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.16);
+            }
+
+            playExplosion(big = false) {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const duration = big ? 0.38 : 0.18;
+                const bufferSize = this.ctx.sampleRate * duration;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2);
+                }
+
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(big ? 450 : 750, now);
+                filter.frequency.exponentialRampToValueAtTime(60, now + duration);
+
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(big ? 0.25 : 0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start(now);
+            }
+
+            playGlitchAlert(isGood = false) {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const notes = isGood ? [440, 554, 659, 880] : [320, 210, 410, 150];
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = isGood ? 'triangle' : 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.055);
+                    gain.gain.setValueAtTime(0.11, now + idx * 0.055);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.07);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.055);
+                    osc.stop(now + idx * 0.055 + 0.07);
+                });
+            }
+
+            playHit() {
+                if (this.muted || !this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(140, now);
+                osc.frequency.linearRampToValueAtTime(55, now + 0.14);
+                gain.gain.setValueAtTime(0.16, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.14);
+            }
+        }
+
+        const sfx = new SoundSynth();
+
+        // ==========================================
+        // 2. GAME STATE & CONFIGURATION
+        // ==========================================
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const DEV_QUOTES = [
+            "// TODO: fix enemy hitboxes later, shipping to prod!",
+            "// Oops, forgot a semicolon in movement.js...",
+            "// Gemini 4 Neon, hold tight, compiling spaghetti code!",
+            "// Why is the memory leak multiplying?! Don't tell QA.",
+            "// git push --force origin main (pray for no crashes)",
+            "// Pro-tip: Dashing makes you invincible. Probably.",
+            "// Hold on, tweaking the clock speed in real time...",
+            "// ERROR 418: I'm a teapot, not a game engine!",
+            "// Gemini 4 Neon looking crisp! Let me add more lasers."
+        ];
+
+        const DEATH_QUOTES = [
+            "// Works on my machine! Let's recompile and try again.",
+            "// Uncaught TypeError: Cannot read property 'skill' of undefined.",
+            "// Have you tried turning Gemini 4 Neon off and on again?",
+            "// That wasn't a bug, it was an undocumented difficulty spike!"
+        ];
+
+        const BUG_EVENTS = [
+            {
+                id: 'BUG_01: INVERTED_INPUTS',
+                log: "Oops, swapped + and - on your WASD axis! (2.0x SCORE BONUS)",
+                duration: 8.5,
+                isGood: false,
+                color: '#ff00ff'
+            },
+            {
+                id: 'BUG_02: TURBO_CLOCK',
+                log: "Overclocked CPU to 150%! Everything moves & fires faster!",
+                duration: 9.0,
+                isGood: false,
+                color: '#ffe600'
+            },
+            {
+                id: 'BUG_03: ZERO_GRAVITY_DRIFT',
+                log: "Friction variable set to null! Welcome to ice physics!",
+                duration: 9.0,
+                isGood: false,
+                color: '#00f3ff'
+            },
+            {
+                id: 'PATCH_04: GEMINI_NEON_OVERDRIVE',
+                log: "Gemini 4 Neon, buffing you before QA sees this! Triple lasers + Shield!",
+                duration: 8.5,
+                isGood: true,
+                color: '#39ff14'
+            },
+            {
+                id: 'BUG_05: BIG_HEAD_MODE',
+                log: "Accidentally scaled enemy sprites by 2.0x! Easy targets!",
+                duration: 10.0,
+                isGood: true,
+                color: '#ff9900'
+            }
+        ];
+
+        const UPGRADE_POOL = [
+            {
+                id: 'multishot',
+                title: 'MULTI-THREAD FIRE',
+                tag: 'OFFENSE',
+                desc: 'Adds +1 parallel Neon Packet stream to every volley.',
+                color: 'cyan',
+                apply: (p) => { p.projectileCount += 1; }
+            },
+            {
+                id: 'firerate',
+                title: 'CLOCK CYCLE BOOST',
+                tag: 'DPS',
+                desc: 'Increases fire rate by 22% and projectile velocity by 15%.',
+                color: 'fuchsia',
+                apply: (p) => { p.fireDelay *= 0.78; p.bulletSpeed *= 1.15; }
+            },
+            {
+                id: 'thrusters',
+                title: 'OVERCLOCKED THRUSTERS',
+                tag: 'MOBILITY',
+                desc: 'Increases movement speed by 18% and reduces Phase Dash cooldown by 25%.',
+                color: 'lime',
+                apply: (p) => { p.speed *= 1.18; p.dashCooldownMax *= 0.75; }
+            },
+            {
+                id: 'repair',
+                title: 'KERNEL RESTORE + SHIELD',
+                tag: 'SURVIVAL',
+                desc: 'Restores +40 Core Integrity and increases Max Integrity by +20.',
+                color: 'cyan',
+                apply: (p) => { p.maxHp += 20; p.hp = Math.min(p.maxHp, p.hp + 40); }
+            },
+            {
+                id: 'pierce',
+                title: 'ROOT ACCESS PIERCING',
+                tag: 'UTILITY',
+                desc: 'Neon Packets pierce through +1 additional corrupted enemy.',
+                color: 'fuchsia',
+                apply: (p) => { p.pierce += 1; }
+            },
+            {
+                id: 'aura',
+                title: 'GARBAGE COLLECTOR AURA',
+                tag: 'DEFENSE',
+                desc: 'Emits a pulse field around your core that damages nearby bugs.',
+                color: 'lime',
+                apply: (p) => { p.auraLevel += 1; }
+            }
+        ];
+
+        // Main Game Object
+        const game = {
+            state: 'START', // START, PLAYING, UPGRADE, GAMEOVER
+            score: 0,
+            highScore: parseInt(localStorage.getItem('neon_override_highscore') || '0', 10),
+            wave: 1,
+            autoFire: true,
+            screenShake: 0,
+            hitStop: 0,
+            gridOffset: 0,
+            bugTimer: 14,
+            activeBug: null,
+            activeBugTimer: 0,
+            devLogTimer: 6,
+            enemiesToSpawn: 0,
+            spawnTimer: 0,
+            waveClearDelay: 0
+        };
+
+        const player = {
+            x: width / 2,
+            y: height / 2,
+            vx: 0,
+            vy: 0,
+            radius: 16,
+            angle: 0,
+            hp: 100,
+            maxHp: 100,
+            speed: 330,
+            fireTimer: 0,
+            fireDelay: 0.14,
+            bulletSpeed: 760,
+            projectileCount: 1,
+            pierce: 0,
+            auraLevel: 0,
+            dashCooldown: 0,
+            dashCooldownMax: 1.8,
+            dashActiveTimer: 0,
+            invulnTimer: 0,
+            trail: []
+        };
+
+        let bullets = [];
+        let enemyBullets = [];
+        let enemies = [];
+        let particles = [];
+        let floatingTexts = [];
+
+        // Input Tracking
+        const keys = {};
+        const mouse = { x: width / 2, y: height / 2, down: false };
+        const touchInput = { active: false, dx: 0, dy: 0, originX: 0, originY: 0 };
+
+        // ==========================================
+        // 3. UI & CONSOLE LOG HELPERS
+        // ==========================================
+        const elHud = document.getElementById('hudLayer');
+        const elStart = document.getElementById('startScreen');
+        const elUpgrade = document.getElementById('upgradeModal');
+        const elGameOver = document.getElementById('gameOverScreen');
+        const elDevConsole = document.getElementById('devConsoleText');
+        const elModBanner = document.getElementById('activeModifierBanner');
+        const elModName = document.getElementById('modifierName');
+        const elModTimer = document.getElementById('modifierTimer');
+
+        document.getElementById('startHighScore').textContent = String(game.highScore).padStart(6, '0');
+
+        let typingInterval = null;
+        function logDevMessage(msg) {
+            if (typingInterval) clearInterval(typingInterval);
+            elDevConsole.textContent = '';
+            let i = 0;
+            typingInterval = setInterval(() => {
+                elDevConsole.textContent += msg.charAt(i);
+                i++;
+                if (i >= msg.length) clearInterval(typingInterval);
+            }, 18);
+        }
+
+        function triggerGlitchEffect() {
+            document.body.classList.remove('screen-glitch');
+            void document.body.offsetWidth;
+            document.body.classList.add('screen-glitch');
+            game.screenShake = 14;
+        }
+
+        function triggerRandomBugEvent() {
+            const event = BUG_EVENTS[Math.floor(Math.random() * BUG_EVENTS.length)];
+            game.activeBug = event;
+            game.activeBugTimer = event.duration;
+            elModBanner.classList.remove('hidden');
+            elModBanner.classList.add('flex');
+            elModName.textContent = event.id;
+            elModName.style.color = event.color;
+            logDevMessage(`// HOT-PATCH: ${event.log}`);
+            triggerGlitchEffect();
+            sfx.playGlitchAlert(event.isGood);
+            spawnFloatingText(player.x, player.y - 35, event.id, event.color);
+        }
+
+        function spawnFloatingText(x, y, text, color = '#ffffff') {
+            floatingTexts.push({
+                x, y, text, color,
+                vy: -45,
+                life: 1.0,
+                maxLife: 1.0
+            });
+        }
+
+        function spawnParticles(x, y, color, count = 14, speedScale = 1) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = (60 + Math.random() * 220) * speedScale;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    size: 2 + Math.random() * 3.5,
+                    color,
+                    life: 0.35 + Math.random() * 0.35,
+                    maxLife: 0.7
+                });
+            }
+        }
+
+        // ==========================================
+        // 4. WAVE & ENEMY SPAWNING LOGIC
+        // ==========================================
+        function startWave(waveNum) {
+            game.wave = waveNum;
+            game.enemiesToSpawn = 6 + waveNum * 4;
+            game.spawnTimer = 0.4;
+            if (waveNum > 1) {
+                logDevMessage(`// Compiling Wave ${String(waveNum).padStart(2, '0')}... spawning ${game.enemiesToSpawn} corrupted nodes.`);
+            }
+        }
+
+        function spawnEnemy(forcedType = null, forcedX = null, forcedY = null) {
+            // Pick edge position outside screen
+            let x = forcedX;
+            let y = forcedY;
+            if (x === null || y === null) {
+                const edge = Math.floor(Math.random() * 4);
+                const pad = 35;
+                if (edge === 0) { x = Math.random() * width; y = -pad; }
+                else if (edge === 1) { x = width + pad; y = Math.random() * height; }
+                else if (edge === 2) { x = Math.random() * width; y = height + pad; }
+                else { x = -pad; y = Math.random() * height; }
+            }
+
+            // Determine type based on wave progression
+            const types = ['NullPointer'];
+            if (game.wave >= 2) types.push('InfiniteLoop');
+            if (game.wave >= 3) types.push('MemoryLeak');
+            if (game.wave >= 4) types.push('SyntaxError');
+
+            const type = forcedType || types[Math.floor(Math.random() * types.length)];
+            const hpScale = 1 + (game.wave - 1) * 0.14;
+
+            if (type === 'NullPointer') {
+                enemies.push({
+                    type, x, y,
+                    vx: 0, vy: 0,
+                    radius: 15,
+                    hp: Math.round(24 * hpScale),
+                    maxHp: Math.round(24 * hpScale),
+                    speed: 195 + Math.min(110, game.wave * 8),
+                    color: '#00f3ff',
+                    score: 100,
+                    angle: 0,
+                    dashTimer: 1.5 + Math.random()
+                });
+            } else if (type === 'InfiniteLoop') {
+                enemies.push({
+                    type, x, y,
+                    vx: 0, vy: 0,
+                    radius: 22,
+                    hp: Math.round(52 * hpScale),
+                    maxHp: Math.round(52 * hpScale),
+                    speed: 95,
+                    color: '#ff00ff',
+                    score: 220,
+                    angle: 0,
+                    shootTimer: 1.8
+                });
+            } else if (type === 'MemoryLeak') {
+                enemies.push({
+                    type, x, y,
+                    vx: 0, vy: 0,
+                    radius: 26,
+                    hp: Math.round(65 * hpScale),
+                    maxHp: Math.round(65 * hpScale),
+                    speed: 85,
+                    color: '#39ff14',
+                    score: 250,
+                    angle: 0,
+                    isMini: false
+                });
+            } else if (type === 'MemoryLeakMini') {
+                enemies.push({
+                    type, x, y,
+                    vx: (Math.random() - 0.5) * 200,
+                    vy: (Math.random() - 0.5) * 200,
+                    radius: 13,
+                    hp: Math.round(22 * hpScale),
+                    maxHp: Math.round(22 * hpScale),
+                    speed: 165,
+                    color: '#39ff14',
+                    score: 90,
+                    angle: 0,
+                    isMini: true
+                });
+            } else if (type === 'SyntaxError') {
+                enemies.push({
+                    type, x, y,
+                    vx: 0, vy: 0,
+                    radius: 18,
+                    hp: Math.round(42 * hpScale),
+                    maxHp: Math.round(42 * hpScale),
+                    speed: 120,
+                    color: '#ff2a55',
+                    score: 280,
+                    angle: 0,
+                    teleportTimer: 2.2
+                });
+            }
+        }
+
+        function openHotfixModal() {
+            game.state = 'UPGRADE';
+            elUpgrade.classList.remove('hidden');
+            elUpgrade.classList.add('flex');
+            const container = document.getElementById('upgradeCardsContainer');
+            container.innerHTML = '';
+
+            // Pick 3 random distinct upgrades
+            const shuffled = [...UPGRADE_POOL].sort(() => Math.random() - 0.5).slice(0, 3);
+            shuffled.forEach(upg => {
+                const borderCol = upg.color === 'cyan' ? 'border-cyan-400 text-cyan-300' :
+                                  upg.color === 'fuchsia' ? 'border-fuchsia-400 text-fuchsia-300' :
+                                  'border-lime-400 text-lime-300';
+                const card = document.createElement('button');
+                card.className = `hotfix-card rounded-xl p-5 flex flex-col justify-between cursor-pointer text-left`;
+                card.innerHTML = `
+                    <div>
+                        <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded border ${borderCol} mb-3">
+                            ${upg.tag}
+                        </span>
+                        <h3 class="font-display text-lg font-bold text-white mb-2">${upg.title}</h3>
+                        <p class="text-xs text-gray-300 leading-relaxed">${upg.desc}</p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-gray-800 text-xs font-bold text-lime-400">
+                        &gt; DEPLOY PATCH_
+                    </div>
+                `;
+                card.onclick = () => {
+                    upg.apply(player);
+                    sfx.playGlitchAlert(true);
+                    logDevMessage(`// Patch [${upg.title}] compiled successfully!`);
+                    elUpgrade.classList.add('hidden');
+                    elUpgrade.classList.remove('flex');
+                    game.state = 'PLAYING';
+                    startWave(game.wave + 1);
+                };
+                container.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 5. GAME INITIALIZATION & CONTROLS
+        // ==========================================
+        function resetGame() {
+            sfx.init();
+            game.state = 'PLAYING';
+            game.score = 0;
+            game.wave = 1;
+            game.screenShake = 0;
+            game.hitStop = 0;
+            game.bugTimer = 11;
+            game.activeBug = null;
+            game.activeBugTimer = 0;
+            elModBanner.classList.add('hidden');
+            elModBanner.classList.remove('flex');
+
+            player.x = width / 2;
+            player.y = height / 2;
+            player.vx = 0;
+            player.vy = 0;
+            player.hp = 100;
+            player.maxHp = 100;
+            player.speed = 330;
+            player.fireDelay = 0.14;
+            player.bulletSpeed = 760;
+            player.projectileCount = 1;
+            player.pierce = 0;
+            player.auraLevel = 0;
+            player.dashCooldown = 0;
+            player.dashCooldownMax = 1.8;
+            player.dashActiveTimer = 0;
+            player.invulnTimer = 1.0;
+            player.trail = [];
+
+            bullets = [];
+            enemyBullets = [];
+            enemies = [];
+            particles = [];
+            floatingTexts = [];
+
+            elStart.classList.add('hidden');
+            elGameOver.classList.add('hidden');
+            elGameOver.classList.remove('flex');
+            elHud.classList.remove('hidden');
+
+            if (window.matchMedia('(pointer: coarse)').matches) {
+                document.getElementById('mobileDashBtn').classList.remove('hidden');
+            }
+
+            logDevMessage("// Gemini 4 Neon online! Watch out for live dev patches...");
+            startWave(1);
+        }
+
+        function triggerDash() {
+            if (game.state !== 'PLAYING') return;
+            if (player.dashCooldown <= 0) {
+                player.dashActiveTimer = 0.18;
+                player.invulnTimer = 0.28;
+                player.dashCooldown = player.dashCooldownMax;
+                sfx.playDash();
+                spawnParticles(player.x, player.y, '#ff00ff', 14, 1.2);
+            }
+        }
+
+        function endGame() {
+            game.state = 'GAMEOVER';
+            sfx.playExplosion(true);
+            triggerGlitchEffect();
+
+            if (game.score > game.highScore) {
+                game.highScore = game.score;
+                localStorage.setItem('neon_override_highscore', String(game.highScore));
+            }
+
+            document.getElementById('finalScore').textContent = String(game.score).padStart(6, '0');
+            document.getElementById('finalWave').textContent = String(game.wave).padStart(2, '0');
+            document.getElementById('finalHighScore').textContent = String(game.highScore).padStart(6, '0');
+            document.getElementById('startHighScore').textContent = String(game.highScore).padStart(6, '0');
+            document.getElementById('deathQuote').textContent = DEATH_QUOTES[Math.floor(Math.random() * DEATH_QUOTES.length)];
+
+            elGameOver.classList.remove('hidden');
+            elGameOver.classList.add('flex');
+        }
+
+        // Event Listeners
+        window.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+            if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+                if (game.state === 'PLAYING') {
+                    e.preventDefault();
+                    triggerDash();
+                }
+            }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        window.addEventListener('mousedown', (e) => {
+            if (e.button === 0) mouse.down = true;
+        });
+
+        window.addEventListener('mouseup', (e) => {
+            if (e.button === 0) mouse.down = false;
+        });
+
+        // Mobile Joystick Touch Handlers
+        const moveZone = document.getElementById('moveJoystick');
+        moveZone.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.changedTouches[0];
+            const rect = moveZone.getBoundingClientRect();
+            touchInput.active = true;
+            touchInput.originX = rect.left + rect.width / 2;
+            touchInput.originY = rect.top + rect.height / 2;
+            updateTouchDelta(touch.clientX, touch.clientY);
+        }, { passive: false });
+
+        moveZone.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (!touchInput.active) return;
+            const touch = e.changedTouches[0];
+            updateTouchDelta(touch.clientX, touch.clientY);
+        }, { passive: false });
+
+        moveZone.addEventListener('touchend', () => {
+            touchInput.active = false;
+            touchInput.dx = 0;
+            touchInput.dy = 0;
+        });
+
+        function updateTouchDelta(tx, ty) {
+            const dx = tx - touchInput.originX;
+            const dy = ty - touchInput.originY;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 6) {
+                touchInput.dx = dx / dist;
+                touchInput.dy = dy / dist;
+            } else {
+                touchInput.dx = 0;
+                touchInput.dy = 0;
+            }
+        }
+
+        document.getElementById('mobileDashBtn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            triggerDash();
+        });
+
+        // UI Button Listeners
+        document.getElementById('startBtn').addEventListener('click', resetGame);
+        document.getElementById('restartBtn').addEventListener('click', resetGame);
+
+        document.getElementById('autoFireBtn').addEventListener('click', (e) => {
+            game.autoFire = !game.autoFire;
+            e.target.textContent = `AUTO-FIRE: ${game.autoFire ? 'ON' : 'OFF'}`;
+        });
+
+        document.getElementById('muteBtn').addEventListener('click', (e) => {
+            sfx.init();
+            const muted = sfx.toggleMute();
+            e.target.textContent = `SFX: ${muted ? 'OFF' : 'ON'}`;
+        });
+
+        // ==========================================
+        // 6. MAIN UPDATE LOOP
+        // ==========================================
+        function update(rawDt) {
+            // Ambient background grid scroll even on Start Screen
+            game.gridOffset = (game.gridOffset + rawDt * 28) % 48;
+
+            if (game.state !== 'PLAYING') return;
+
+            if (game.hitStop > 0) {
+                game.hitStop -= rawDt;
+                return;
+            }
+
+            // Apply Turbo Clock Modifier if active
+            const bugId = game.activeBug ? game.activeBug.id : '';
+            const isTurbo = bugId.includes('TURBO_CLOCK');
+            const isInverted = bugId.includes('INVERTED_INPUTS');
+            const isZeroG = bugId.includes('ZERO_GRAVITY_DRIFT');
+            const isOverdrive = bugId.includes('GEMINI_NEON_OVERDRIVE');
+            const isBigHead = bugId.includes('BIG_HEAD_MODE');
+
+            const timeScale = isTurbo ? 1.45 : 1.0;
+            const dt = Math.min(rawDt, 0.05) * timeScale;
+
+            // Update Dev Console Flavor Logs
+            game.devLogTimer -= rawDt;
+            if (game.devLogTimer <= 0 && !game.activeBug) {
+                game.devLogTimer = 7.5;
+                logDevMessage(DEV_QUOTES[Math.floor(Math.random() * DEV_QUOTES.length)]);
+            }
+
+            // Update Bug Event Countdown
+            if (game.activeBug) {
+                game.activeBugTimer -= rawDt;
+                elModTimer.textContent = `${Math.max(0, game.activeBugTimer).toFixed(1)}s`;
+                if (game.activeBugTimer <= 0) {
+                    game.activeBug = null;
+                    elModBanner.classList.add('hidden');
+                    elModBanner.classList.remove('flex');
+                    logDevMessage("// Reverted temporary hot-patch. Back to normal... mostly.");
+                }
+            } else {
+                game.bugTimer -= rawDt;
+                if (game.bugTimer <= 0) {
+                    game.bugTimer = 16 + Math.random() * 5;
+                    triggerRandomBugEvent();
+                }
+            }
+
+            // Screen Shake Decay
+            if (game.screenShake > 0) {
+                game.screenShake = Math.max(0, game.screenShake - rawDt * 35);
+            }
+
+            // Player Timers
+            if (player.dashCooldown > 0) player.dashCooldown = Math.max(0, player.dashCooldown - dt);
+            if (player.dashActiveTimer > 0) player.dashActiveTimer = Math.max(0, player.dashActiveTimer - dt);
+            if (player.invulnTimer > 0) player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+
+            // Movement Input
+            let ix = 0, iy = 0;
+            if (keys['KeyW'] || keys['ArrowUp']) iy -= 1;
+            if (keys['KeyS'] || keys['ArrowDown']) iy += 1;
+            if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
+            if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+
+            if (touchInput.active) {
+                ix = touchInput.dx;
+                iy = touchInput.dy;
+            }
+
+            if (ix !== 0 || iy !== 0) {
+                const len = Math.hypot(ix, iy);
+                ix /= len;
+                iy /= len;
+            }
+
+            if (isInverted) {
+                ix = -ix;
+                iy = -iy;
+            }
+
+            const currentSpeed = player.dashActiveTimer > 0 ? player.speed * 2.6 : player.speed;
+
+            if (isZeroG) {
+                // Ice / Momentum Drift Physics
+                player.vx += ix * currentSpeed * 3.2 * dt;
+                player.vy += iy * currentSpeed * 3.2 * dt;
+                player.vx *= Math.pow(0.45, dt);
+                player.vy *= Math.pow(0.45, dt);
+            } else {
+                player.vx = ix * currentSpeed;
+                player.vy = iy * currentSpeed;
+            }
+
+            player.x += player.vx * dt;
+            player.y += player.vy * dt;
+
+            // Clamp Player to Arena
+            const margin = player.radius + 10;
+            player.x = Math.max(margin, Math.min(width - margin, player.x));
+            player.y = Math.max(margin + 72, Math.min(height - margin, player.y));
+
+            // Player Trail
+            player.trail.push({ x: player.x, y: player.y, alpha: 0.75 });
+            if (player.trail.length > 10) player.trail.shift();
+            player.trail.forEach(t => t.alpha *= 0.86);
+
+            // Aim Angle (Mouse on Desktop, Nearest Enemy on Touch)
+            if (touchInput.active && enemies.length > 0) {
+                let nearest = enemies[0];
+                let minDist = Infinity;
+                enemies.forEach(e => {
+                    const d = Math.hypot(e.x - player.x, e.y - player.y);
+                    if (d < minDist) { minDist = d; nearest = e; }
+                });
+                player.angle = Math.atan2(nearest.y - player.y, nearest.x - player.x);
+            } else {
+                player.angle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
+            }
+
+            // Shooting Neon Packets
+            player.fireTimer -= dt;
+            const effectiveFireDelay = isOverdrive ? player.fireDelay * 0.65 : player.fireDelay;
+            if ((game.autoFire || mouse.down) && player.fireTimer <= 0) {
+                player.fireTimer = effectiveFireDelay;
+                const count = isOverdrive ? player.projectileCount + 2 : player.projectileCount;
+                const spread = 0.14;
+                const startAngle = player.angle - ((count - 1) * spread) / 2;
+
+                for (let i = 0; i < count; i++) {
+                    const a = startAngle + i * spread;
+                    bullets.push({
+                        x: player.x + Math.cos(a) * 18,
+                        y: player.y + Math.sin(a) * 18,
+                        vx: Math.cos(a) * player.bulletSpeed,
+                        vy: Math.sin(a) * player.bulletSpeed,
+                        radius: isOverdrive ? 7 : 4.5,
+                        damage: isOverdrive ? 26 : 16,
+                        pierce: player.pierce + (isOverdrive ? 1 : 0),
+                        color: isOverdrive ? '#39ff14' : '#00f3ff',
+                        life: 1.4
+                    });
+                }
+                sfx.playLaser(isOverdrive);
+            }
+
+            // Garbage Collector Aura
+            if (player.auraLevel > 0) {
+                const auraRadius = 75 + player.auraLevel * 25;
+                enemies.forEach(e => {
+                    const dist = Math.hypot(e.x - player.x, e.y - player.y);
+                    if (dist < auraRadius + e.radius) {
+                        e.hp -= (18 * player.auraLevel) * dt;
+                    }
+                });
+            }
+
+            // Update Player Bullets
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                const b = bullets[i];
+                b.x += b.vx * dt;
+                b.y += b.vy * dt;
+                b.life -= dt;
+                if (b.life <= 0 || b.x < -50 || b.x > width + 50 || b.y < -50 || b.y > height + 50) {
+                    bullets.splice(i, 1);
+                }
+            }
+
+            // Update Enemy Bullets
+            for (let i = enemyBullets.length - 1; i >= 0; i--) {
+                const eb = enemyBullets[i];
+                eb.x += eb.vx * dt;
+                eb.y += eb.vy * dt;
+                eb.life -= dt;
+
+                // Hit Player check
+                const dist = Math.hypot(eb.x - player.x, eb.y - player.y);
+                if (dist < eb.radius + player.radius) {
+                    enemyBullets.splice(i, 1);
+                    damagePlayer(14);
+                    continue;
+                }
+
+                if (eb.life <= 0 || eb.x < -50 || eb.x > width + 50 || eb.y < -50 || eb.y > height + 50) {
+                    enemyBullets.splice(i, 1);
+                }
+            }
+
+            // Spawn Wave Enemies
+            if (game.enemiesToSpawn > 0) {
+                game.spawnTimer -= dt;
+                if (game.spawnTimer <= 0) {
+                    spawnEnemy();
+                    game.enemiesToSpawn--;
+                    game.spawnTimer = Math.max(0.28, 0.95 - game.wave * 0.05);
+                }
+            } else if (enemies.length === 0) {
+                // Wave Complete!
+                if (game.wave % 2 === 0) {
+                    openHotfixModal();
+                } else {
+                    startWave(game.wave + 1);
+                }
+            }
+
+            // Update Enemies
+            const sizeMult = isBigHead ? 1.85 : 1.0;
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const e = enemies[i];
+                const effRadius = e.radius * sizeMult;
+                const dx = player.x - e.x;
+                const dy = player.y - e.y;
+                const dist = Math.hypot(dx, dy) || 1;
+                const dirX = dx / dist;
+                const dirY = dy / dist;
+
+                e.angle += dt * 3;
+
+                if (e.type === 'NullPointer') {
+                    e.dashTimer -= dt;
+                    const burst = e.dashTimer < 0.35 ? 2.1 : 1.0;
+                    if (e.dashTimer <= 0) e.dashTimer = 2.0;
+                    e.x += dirX * e.speed * burst * dt;
+                    e.y += dirY * e.speed * burst * dt;
+                } else if (e.type === 'InfiniteLoop') {
+                    e.x += dirX * e.speed * dt;
+                    e.y += dirY * e.speed * dt;
+                    e.shootTimer -= dt;
+                    if (e.shootTimer <= 0) {
+                        e.shootTimer = 2.4;
+                        for (let k = 0; k < 4; k++) {
+                            const ba = e.angle + (k * Math.PI) / 2;
+                            enemyBullets.push({
+                                x: e.x, y: e.y,
+                                vx: Math.cos(ba) * 230,
+                                vy: Math.sin(ba) * 230,
+                                radius: 5,
+                                life: 3.5
+                            });
+                        }
+                    }
+                } else if (e.type === 'SyntaxError') {
+                    e.x += dirX * e.speed * dt;
+                    e.y += dirY * e.speed * dt;
+                    e.teleportTimer -= dt;
+                    if (e.teleportTimer <= 0) {
+                        e.teleportTimer = 2.6;
+                        spawnParticles(e.x, e.y, '#ff2a55', 8, 0.8);
+                        const blinkAngle = Math.random() * Math.PI * 2;
+                        const blinkDist = Math.max(130, dist * 0.65);
+                        e.x = Math.max(40, Math.min(width - 40, player.x + Math.cos(blinkAngle) * blinkDist));
+                        e.y = Math.max(90, Math.min(height - 40, player.y + Math.sin(blinkAngle) * blinkDist));
+                        spawnParticles(e.x, e.y, '#ff2a55', 8, 0.8);
+                    }
+                } else {
+                    // MemoryLeak & Mini
+                    e.x += (dirX * e.speed + e.vx) * dt;
+                    e.y += (dirY * e.speed + e.vy) * dt;
+                    e.vx *= 0.92;
+                    e.vy *= 0.92;
+                }
+
+                // Bullet vs Enemy Collision
+                for (let j = bullets.length - 1; j >= 0; j--) {
+                    const b = bullets[j];
+                    const hitDist = Math.hypot(b.x - e.x, b.y - e.y);
+                    if (hitDist < effRadius + b.radius) {
+                        e.hp -= b.damage;
+                        spawnParticles(b.x, b.y, e.color, 5, 0.6);
+                        if (b.pierce > 0) {
+                            b.pierce--;
+                        } else {
+                            bullets.splice(j, 1);
+                        }
+                        if (e.hp <= 0) break;
+                    }
+                }
+
+                // Enemy Death
+                if (e.hp <= 0) {
+                    const mult = getScoreMultiplier();
+                    const pts = Math.round(e.score * mult);
+                    game.score += pts;
+                    sfx.playExplosion(e.type === 'MemoryLeak' || e.type === 'InfiniteLoop');
+                    spawnParticles(e.x, e.y, e.color, 18, 1.1);
+                    spawnFloatingText(e.x, e.y, `+${pts}`, e.color);
+                    game.screenShake = Math.min(12, game.screenShake + 4);
+                    game.hitStop = 0.018;
+
+                    // Split MemoryLeak into 2 smaller leaks
+                    if (e.type === 'MemoryLeak') {
+                        spawnEnemy('MemoryLeakMini', e.x - 12, e.y);
+                        spawnEnemy('MemoryLeakMini', e.x + 12, e.y);
+                    }
+
+                    enemies.splice(i, 1);
+                    continue;
+                }
+
+                // Player Collision
+                const pDist = Math.hypot(player.x - e.x, player.y - e.y);
+                if (pDist < effRadius + player.radius) {
+                    if (isOverdrive) {
+                        // Ramming enemies in Overdrive destroys them!
+                        e.hp = 0;
+                    } else {
+                        damagePlayer(18);
+                        // Knockback enemy slightly
+                        e.x -= dirX * 35;
+                        e.y -= dirY * 35;
+                    }
+                }
+            }
+
+            // Update Particles & Floating Texts
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vx *= 0.94;
+                p.vy *= 0.94;
+                p.life -= dt;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            for (let i = floatingTexts.length - 1; i >= 0; i--) {
+                const ft = floatingTexts[i];
+                ft.y += ft.vy * dt;
+                ft.life -= dt;
+                if (ft.life <= 0) floatingTexts.splice(i, 1);
+            }
+
+            updateHUD();
+        }
+
+        function damagePlayer(amount) {
+            if (player.invulnTimer > 0) return;
+            const bugId = game.activeBug ? game.activeBug.id : '';
+            if (bugId.includes('GEMINI_NEON_OVERDRIVE')) return;
+
+            player.hp = Math.max(0, player.hp - amount);
+            player.invulnTimer = 0.65;
+            game.screenShake = 14;
+            sfx.playHit();
+            spawnParticles(player.x, player.y, '#ff2a55', 16, 1.2);
+            spawnFloatingText(player.x, player.y - 20, `-${amount} HP`, '#ff2a55');
+
+            if (player.hp <= 0) {
+                endGame();
+            }
+        }
+
+        function getScoreMultiplier() {
+            let mult = 1.0 + (game.wave - 1) * 0.1;
+            if (game.activeBug && !game.activeBug.isGood) {
+                mult *= 2.0; // Risk reward for surviving negative Dev Bugs!
+            }
+            return mult;
+        }
+
+        function updateHUD() {
+            const hpPct = Math.max(0, Math.round((player.hp / player.maxHp) * 100));
+            document.getElementById('hpText').textContent = `${hpPct}%`;
+            document.getElementById('hpBar').style.width = `${hpPct}%`;
+
+            const dashPct = player.dashCooldown <= 0 ? 100 : Math.round((1 - player.dashCooldown / player.dashCooldownMax) * 100);
+            document.getElementById('dashText').textContent = dashPct >= 100 ? 'READY' : `${dashPct}%`;
+            document.getElementById('dashBar').style.width = `${dashPct}%`;
+
+            document.getElementById('waveDisplay').textContent = String(game.wave).padStart(2, '0');
+            document.getElementById('scoreDisplay').textContent = String(game.score).padStart(6, '0');
+            document.getElementById('multDisplay').textContent = `${getScoreMultiplier().toFixed(1)}x`;
+        }
+
+        // ==========================================
+        // 7. RENDERING PIPELINE (60FPS NEON VECTOR)
+        // ==========================================
+        function draw() {
+            ctx.save();
+
+            // Background Fill
+            ctx.fillStyle = '#05050a';
+            ctx.fillRect(0, 0, width, height);
+
+            // Apply Screen Shake
+            if (game.screenShake > 0) {
+                const sx = (Math.random() - 0.5) * game.screenShake;
+                const sy = (Math.random() - 0.5) * game.screenShake;
+                ctx.translate(sx, sy);
+            }
+
+            // Draw Synthwave Perspective / Cyberpunk Grid
+            const gridSize = 48;
+            ctx.strokeStyle = 'rgba(0, 243, 255, 0.08)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = game.gridOffset; x < width; x += gridSize) {
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+            }
+            for (let y = game.gridOffset; y < height; y += gridSize) {
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+            }
+            ctx.stroke();
+
+            // Draw Subtle Arena Border
+            ctx.strokeStyle = 'rgba(255, 0, 255, 0.25)';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(8, 76, width - 16, height - 84);
+
+            if (game.state === 'PLAYING' || game.state === 'UPGRADE') {
+                const bugId = game.activeBug ? game.activeBug.id : '';
+                const isOverdrive = bugId.includes('GEMINI_NEON_OVERDRIVE');
+                const isBigHead = bugId.includes('BIG_HEAD_MODE');
+                const sizeMult = isBigHead ? 1.85 : 1.0;
+
+                // Garbage Collector Aura
+                if (player.auraLevel > 0) {
+                    const auraRadius = 75 + player.auraLevel * 25;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(player.x, player.y, auraRadius, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(57, 255, 20, 0.35)';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([8, 8]);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Draw Player Trail
+                player.trail.forEach((t, idx) => {
+                    ctx.beginPath();
+                    ctx.arc(t.x, t.y, player.radius * (idx / player.trail.length) * 0.85, 0, Math.PI * 2);
+                    ctx.fillStyle = isOverdrive ? `rgba(57, 255, 20, ${t.alpha * 0.35})` : `rgba(0, 243, 255, ${t.alpha * 0.3})`;
+                    ctx.fill();
+                });
+
+                // Draw Player (Gemini 4 Neon Core)
+                ctx.save();
+                ctx.translate(player.x, player.y);
+                ctx.rotate(player.angle);
+
+                const coreColor = isOverdrive ? '#39ff14' : '#00f3ff';
+                ctx.shadowBlur = 18;
+                ctx.shadowColor = coreColor;
+
+                // Blink if invulnerable
+                if (player.invulnTimer <= 0 || Math.floor(performance.now() / 60) % 2 === 0) {
+                    ctx.strokeStyle = coreColor;
+                    ctx.fillStyle = '#07131f';
+                    ctx.lineWidth = 3;
+
+                    // Sleek Neon Ship / Node Geometry
+                    ctx.beginPath();
+                    ctx.moveTo(20, 0);
+                    ctx.lineTo(-14, -13);
+                    ctx.lineTo(-8, 0);
+                    ctx.lineTo(-14, 13);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Inner Core Diamond
+                    ctx.fillStyle = '#ff00ff';
+                    ctx.beginPath();
+                    ctx.arc(-2, 0, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Overdrive Shield Ring
+                if (isOverdrive) {
+                    ctx.strokeStyle = '#39ff14';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, player.radius + 10, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // Draw Player Bullets
+                bullets.forEach(b => {
+                    ctx.save();
+                    ctx.shadowBlur = 12;
+                    ctx.shadowColor = b.color;
+                    ctx.fillStyle = b.color;
+                    ctx.beginPath();
+                    ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+
+                // Draw Enemy Bullets
+                enemyBullets.forEach(eb => {
+                    ctx.save();
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = '#ff00ff';
+                    ctx.fillStyle = '#ff66ff';
+                    ctx.beginPath();
+                    ctx.arc(eb.x, eb.y, eb.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                });
+
+                // Draw Corrupted Enemies
+                enemies.forEach(e => {
+                    const r = e.radius * sizeMult;
+                    ctx.save();
+                    ctx.translate(e.x, e.y);
+                    ctx.shadowBlur = 14;
+                    ctx.shadowColor = e.color;
+                    ctx.strokeStyle = e.color;
+                    ctx.lineWidth = 2.5;
+
+                    if (e.type === 'NullPointer') {
+                        const aim = Math.atan2(player.y - e.y, player.x - e.x);
+                        ctx.rotate(aim);
+                        ctx.beginPath();
+                        ctx.moveTo(r, 0);
+                        ctx.lineTo(-r, -r * 0.75);
+                        ctx.lineTo(-r * 0.5, 0);
+                        ctx.lineTo(-r, r * 0.75);
+                        ctx.closePath();
+                        ctx.stroke();
+                    } else if (e.type === 'InfiniteLoop') {
+                        ctx.rotate(e.angle);
+                        ctx.beginPath();
+                        ctx.arc(0, 0, r, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.strokeRect(-r * 0.55, -r * 0.55, r * 1.1, r * 1.1);
+                    } else if (e.type === 'MemoryLeak' || e.type === 'MemoryLeakMini') {
+                        const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.12;
+                        ctx.scale(pulse, pulse);
+                        ctx.beginPath();
+                        for (let s = 0; s < 6; s++) {
+                            const a = (s * Math.PI) / 3;
+                            const px = Math.cos(a) * r;
+                            const py = Math.sin(a) * r;
+                            if (s === 0) ctx.moveTo(px, py);
+                            else ctx.lineTo(px, py);
+                        }
+                        ctx.closePath();
+                        ctx.stroke();
+                    } else if (e.type === 'SyntaxError') {
+                        const jitterX = (Math.random() - 0.5) * 4;
+                        const jitterY = (Math.random() - 0.5) * 4;
+                        ctx.strokeRect(-r + jitterX, -r + jitterY, r * 2, r * 2);
+                        ctx.fillStyle = e.color;
+                        ctx.font = 'bold 12px JetBrains Mono';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('ERR', jitterX, jitterY);
+                    }
+
+                    ctx.restore();
+                });
+
+                // Draw Particles
+                particles.forEach(p => {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+                    ctx.fillStyle = p.color;
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = p.color;
+                    ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+                    ctx.restore();
+                });
+
+                // Draw Floating Score / Damage Popups
+                floatingTexts.forEach(ft => {
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+                    ctx.fillStyle = ft.color;
+                    ctx.font = 'bold 13px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(ft.text, ft.x, ft.y);
+                    ctx.restore();
+                });
+            }
+
+            ctx.restore();
+        }
+
+        // ==========================================
+        // 8. BOOTSTRAP ANIMATION LOOP ON WINDOW LOAD
+        // ==========================================
+        let lastTime = 0;
+        function gameLoop(timestamp) {
+            const rawDt = (timestamp - lastTime) / 1000 || 0.016;
+            lastTime = timestamp;
+
+            update(rawDt);
+            draw();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.onload = function () {
+            lastTime = performance.now();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
